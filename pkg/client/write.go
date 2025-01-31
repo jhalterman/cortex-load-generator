@@ -14,6 +14,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/failsafe-go/failsafe-go"
+	"github.com/failsafe-go/failsafe-go/failsafehttp"
 	"github.com/go-kit/log"
 	"github.com/go-kit/log/level"
 	"github.com/gogo/protobuf/proto"
@@ -143,7 +145,17 @@ func (c *WriteClient) send(ctx context.Context, req *prompb.WriteRequest) error 
 	ctx, cancel := context.WithTimeout(context.Background(), c.cfg.WriteInterval)
 	defer cancel()
 
-	httpResp, err := c.client.Do(httpReq.WithContext(ctx))
+	retryPolicy := failsafehttp.RetryPolicyBuilder().
+		WithBackoff(30*time.Millisecond, 5*time.Second).
+		WithMaxDuration(time.Minute).
+		OnRetry(func(f failsafe.ExecutionEvent[*http.Response]) {
+			fmt.Println("Retrying")
+		}).
+		Build()
+
+	httpResp, err := failsafe.Get[*http.Response](func() (*http.Response, error) {
+		return c.client.Do(httpReq.WithContext(ctx))
+	}, retryPolicy)
 	if err != nil {
 		return err
 	}

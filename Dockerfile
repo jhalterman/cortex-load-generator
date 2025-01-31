@@ -1,12 +1,10 @@
-FROM golang:1.17 AS mod
+FROM golang:1.21 AS mod
 WORKDIR $GOPATH/cortex-load-generator
 COPY go.mod .
 COPY go.sum .
 RUN GO111MODULE=on go mod download
 
-FROM golang:1.17 as build
-COPY --from=mod $GOCACHE $GOCACHE
-COPY --from=mod $GOPATH/pkg/mod $GOPATH/pkg/mod
+FROM golang:1.21 as build
 WORKDIR $GOPATH/cortex-load-generator
 COPY . .
 RUN rm -fr ./vendor
