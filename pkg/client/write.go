@@ -138,6 +138,7 @@ func (c *WriteClient) send(ctx context.Context, req *prompb.WriteRequest) error 
 	httpReq.Header.Set("Content-Type", "application/x-protobuf")
 	httpReq.Header.Set("User-Agent", "cortex-load-generator")
 	httpReq.Header.Set("X-Prometheus-Remote-Write-Version", "0.1.0")
+	httpReq.Header.Set("X-Cluster", "cortex-dev-01")
 	httpReq = httpReq.WithContext(ctx)
 
 	ctx, cancel := context.WithTimeout(context.Background(), c.cfg.WriteInterval)

@@ -1,7 +1,6 @@
 package main
 
 import (
-	"fmt"
 	"os"
 	"sync"
 
@@ -9,7 +8,7 @@ import (
 	"github.com/go-kit/log/level"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/collectors"
-	kingpin "gopkg.in/alecthomas/kingpin.v2"
+	"gopkg.in/alecthomas/kingpin.v2"
 
 	"github.com/pracucci/cortex-load-generator/pkg/client"
 	"github.com/pracucci/cortex-load-generator/pkg/util"
@@ -55,38 +54,39 @@ func main() {
 	wg := sync.WaitGroup{}
 	wg.Add(*tenantsCount)
 
-	for t := 1; t <= *tenantsCount; t++ {
-		userID := fmt.Sprintf("load-generator-%d", t)
+	// for t := 1; t <= *tenantsCount; t++ {
+	// userID := fmt.Sprintf("load-generator-%d", t)
+	userID := "jonathan-dev-11"
 
-		writeClient := client.NewWriteClient(client.WriteClientConfig{
-			URL:               **remoteURL,
-			WriteInterval:     *remoteWriteInterval,
-			WriteTimeout:      *remoteWriteTimeout,
-			WriteConcurrency:  *remoteWriteConcurrency,
-			WriteBatchSize:    *remoteBatchSize,
-			UserID:            userID,
-			SeriesCount:       *seriesCount,
-			SeriesChurnPeriod: *seriesChurnPeriod,
-			ExtraLabels:       *extraLabelCount,
-		}, logger)
+	writeClient := client.NewWriteClient(client.WriteClientConfig{
+		URL:               **remoteURL,
+		WriteInterval:     *remoteWriteInterval,
+		WriteTimeout:      *remoteWriteTimeout,
+		WriteConcurrency:  *remoteWriteConcurrency,
+		WriteBatchSize:    *remoteBatchSize,
+		UserID:            userID,
+		SeriesCount:       *seriesCount,
+		SeriesChurnPeriod: *seriesChurnPeriod,
+		ExtraLabels:       *extraLabelCount,
+	}, logger)
 
-		writeClient.Start()
+	writeClient.Start()
 
-		if *queryEnabled == "true" {
-			queryClient := client.NewQueryClient(client.QueryClientConfig{
-				URL:                   *queryURL,
-				UserID:                userID,
-				QueryInterval:         *queryInterval,
-				QueryTimeout:          *queryTimeout,
-				QueryMaxAge:           *queryMaxAge,
-				ExpectedSeries:        *seriesCount,
-				ExpectedWriteInterval: *remoteWriteInterval,
-				AdditionalQueries:     *additionalQueries,
-			}, logger, reg)
+	if *queryEnabled == "true" {
+		queryClient := client.NewQueryClient(client.QueryClientConfig{
+			URL:                   *queryURL,
+			UserID:                userID,
+			QueryInterval:         *queryInterval,
+			QueryTimeout:          *queryTimeout,
+			QueryMaxAge:           *queryMaxAge,
+			ExpectedSeries:        *seriesCount,
+			ExpectedWriteInterval: *remoteWriteInterval,
+			AdditionalQueries:     *additionalQueries,
+		}, logger, reg)
 
-			queryClient.Start()
-		}
+		queryClient.Start()
 	}
+	// }
 
 	// Will wait indefinitely.
 	wg.Wait()
